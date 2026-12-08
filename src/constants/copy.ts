@@ -144,6 +144,11 @@ export const COPY = {
     title: 'Get New Reviews First',
     subtitle: 'One email when we publish a review or find a bonus worth claiming.',
     placeholder: 'Email for new reviews',
+    // The field's ACCESSIBLE NAME, separate from the placeholder above. A
+    // placeholder is NOT a label: it disappears on the first keystroke, so
+    // this is the only name the field has once somebody starts typing — and
+    // it should name the field, not do the selling the placeholder does.
+    emailLabel: 'Email address',
     button: 'Subscribe',
     // The spam line is NOT optional wording. This is a double opt-in list: an
     // unconfirmed subscriber never receives anything again, and the verify mail
