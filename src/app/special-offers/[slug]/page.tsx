@@ -202,25 +202,6 @@ export default async function SpecialOfferDetailPage({ params }: Props) {
             <Link href="/" className="inline-block -mx-1 px-1 py-3 -my-3 hover:text-indigo-600">Home</Link> / <Link href="/special-offers" className="inline-block -mx-1 px-1 py-3 -my-3 hover:text-indigo-600">Special Offers</Link> / <span className="text-zinc-600">{offer.title}</span>
           </nav>
 
-          {/* The artwork alone — NO shared backdrop here, deliberately.
-              The backdrop exists to make a GRID of bonus cards read as one set;
-              this page shows a single bonus at full width, where there is no set
-              to belong to and the patterned ground would only compete with the
-              artwork it sits behind. `object-contain` stays: nothing is cropped
-              off the edges of a banner meant to be read whole. */}
-          {banner && (
-            <div className="relative mb-6 aspect-[16/6] overflow-hidden rounded-2xl">
-              <Image
-                src={banner}
-                alt={offer.title}
-                fill
-                sizes="(max-width: 1024px) 100vw, 1440px"
-                priority
-                className="object-contain object-center"
-              />
-            </div>
-          )}
-
           {/* Title and rating on the left, the bonus figure and the CTA on the
               right: the two things a visitor came for, both above the fold on a
               desktop. Stacks in source order on a phone, where "what is it"
@@ -263,6 +244,25 @@ export default async function SpecialOfferDetailPage({ params }: Props) {
               )}
             </div>
           </header>
+
+          {/* The artwork alone — NO shared backdrop here, deliberately.
+              The backdrop exists to make a GRID of bonus cards read as one set;
+              this page shows a single bonus at full width, where there is no set
+              to belong to and the patterned ground would only compete with the
+              artwork it sits behind. `object-contain` stays: nothing is cropped
+              off the edges of a banner meant to be read whole. */}
+          {banner && (
+            <div className="relative mt-6 aspect-[16/6] overflow-hidden rounded-2xl">
+              <Image
+                src={banner}
+                alt={offer.title}
+                fill
+                sizes="(max-width: 1024px) 100vw, 1440px"
+                priority
+                className="object-contain object-center"
+              />
+            </div>
+          )}
 
           <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-10 xl:grid-cols-[minmax(0,1fr)_26rem]">
             {/* The rail: terms and the operator link. FIRST IN SOURCE so the
