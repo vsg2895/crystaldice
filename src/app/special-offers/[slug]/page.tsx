@@ -202,49 +202,6 @@ export default async function SpecialOfferDetailPage({ params }: Props) {
             <Link href="/" className="inline-block -mx-1 px-1 py-3 -my-3 hover:text-indigo-600">Home</Link> / <Link href="/special-offers" className="inline-block -mx-1 px-1 py-3 -my-3 hover:text-indigo-600">Special Offers</Link> / <span className="text-zinc-600">{offer.title}</span>
           </nav>
 
-          {/* Title and rating on the left, the bonus figure and the CTA on the
-              right: the two things a visitor came for, both above the fold on a
-              desktop. Stacks in source order on a phone, where "what is it"
-              still reads before "claim it". */}
-          <header className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-            <div>
-              <h1 className="text-3xl font-bold text-zinc-900 lg:text-4xl">{offer.title}</h1>
-              <p className="mt-1 text-amber-500" aria-label={`${offer.rating} out of 5`}>{'★'.repeat(offer.rating)}{'☆'.repeat(5 - offer.rating)}</p>
-            </div>
-
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center lg:justify-end">
-              {offer.bonuses && <p className="rounded-xl bg-indigo-50 px-4 py-3 text-lg font-semibold text-indigo-800">{offer.bonuses}</p>}
-
-              {/* An EXPIRED offer keeps its page — the URL stays valid and the
-                  terms stay readable — but it must never be presented as
-                  claimable. The CTA is replaced with a plain statement rather
-                  than removed silently, so a visitor who followed an old link
-                  understands why there is nothing to press. */}
-              {offer.terms?.expired ? (
-                <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900">
-                  This offer ended
-                  {offer.terms.expires_at ? (
-                    <> on <time dateTime={offer.terms.expires_at}>{offer.terms.expires_at}</time></>
-                  ) : null}
-                  . It is no longer available to claim.{' '}
-                  <Link href="/special-offers" className="underline underline-offset-4">
-                    See current offers
-                  </Link>
-                </p>
-              ) : (
-                // Claim shows whenever the offer HAS a link, whatever bonus type it is filed
-                // under. It used to be the Special Offers type alone, which meant a Free
-                // Spins or Cashback bonus with a perfectly good link rendered no way to
-                // take it.
-                claimable && offer.affiliate_url && (
-                  <a href={offer.affiliate_url} target="_blank" rel="nofollow sponsored noopener" className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-xl bg-indigo-600 px-8 py-3.5 font-semibold text-white hover:bg-indigo-700 transition-colors">
-                    {COPY.specialOffers.claim}
-                  </a>
-                )
-              )}
-            </div>
-          </header>
-
           {/* The artwork alone — NO shared backdrop here, deliberately.
               The backdrop exists to make a GRID of bonus cards read as one set;
               this page shows a single bonus at full width, where there is no set
@@ -252,7 +209,7 @@ export default async function SpecialOfferDetailPage({ params }: Props) {
               artwork it sits behind. `object-contain` stays: nothing is cropped
               off the edges of a banner meant to be read whole. */}
           {banner && (
-            <div className="relative mt-6 aspect-[16/6] overflow-hidden rounded-2xl">
+            <div className="relative mb-6 aspect-[16/6] overflow-hidden rounded-2xl">
               <Image
                 src={banner}
                 alt={offer.title}
@@ -263,6 +220,54 @@ export default async function SpecialOfferDetailPage({ params }: Props) {
               />
             </div>
           )}
+
+          {/* Title and rating on the left, the bonus figure and the CTA on the
+              right: the two things a visitor came for, both above the fold on a
+              desktop. Stacks in source order on a phone, where "what is it"
+              still reads before "claim it". */}
+          {/* CLAIM FIRST, straight under the artwork, then the title and the
+              rating, then the amount — the same order on a phone and on a
+              desktop (reordered 2026-12-16). The header used to be a row from
+              lg, title left and amount + button right, which left the button
+              three blocks below the artwork on a phone. `items-stretch` below
+              sm keeps the full-width button a phone wants; from sm each child
+              takes its own width. */}
+          <header className="flex flex-col items-stretch gap-5 sm:items-start">
+            {/* An EXPIRED offer keeps its page — the URL stays valid and the
+                terms stay readable — but it must never be presented as
+                claimable. The CTA is replaced with a plain statement rather
+                than removed silently, so a visitor who followed an old link
+                understands why there is nothing to press. */}
+            {offer.terms?.expired ? (
+              <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900">
+                This offer ended
+                {offer.terms.expires_at ? (
+                  <> on <time dateTime={offer.terms.expires_at}>{offer.terms.expires_at}</time></>
+                ) : null}
+                . It is no longer available to claim.{' '}
+                <Link href="/special-offers" className="underline underline-offset-4">
+                  See current offers
+                </Link>
+              </p>
+            ) : (
+              // Claim shows whenever the offer HAS a link, whatever bonus type it is filed
+              // under. It used to be the Special Offers type alone, which meant a Free
+              // Spins or Cashback bonus with a perfectly good link rendered no way to
+              // take it.
+              claimable && offer.affiliate_url && (
+                <a href={offer.affiliate_url} target="_blank" rel="nofollow sponsored noopener" className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-xl bg-indigo-600 px-8 py-3.5 font-semibold text-white hover:bg-indigo-700 transition-colors">
+                  {COPY.specialOffers.claim}
+                </a>
+              )
+            )}
+
+            <div>
+              <h1 className="text-3xl font-bold text-zinc-900 lg:text-4xl">{offer.title}</h1>
+              <p className="mt-1 text-amber-500" aria-label={`${offer.rating} out of 5`}>{'★'.repeat(offer.rating)}{'☆'.repeat(5 - offer.rating)}</p>
+            </div>
+
+            {offer.bonuses && <p className="rounded-xl bg-indigo-50 px-4 py-3 text-lg font-semibold text-indigo-800">{offer.bonuses}</p>}
+          </header>
 
           <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-10 xl:grid-cols-[minmax(0,1fr)_26rem]">
             {/* The rail: terms and the operator link. FIRST IN SOURCE so the
