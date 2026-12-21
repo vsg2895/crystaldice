@@ -5,9 +5,10 @@ import ScrollToTopOnNavigate from '@/components/ScrollToTopOnNavigate'
 import SocialIcons from '@/components/SocialIcons'
 import CookieConsent from '@/components/CookieConsent'
 import ToastProvider from '@/components/ToastProvider'
+import { SiteCopyProvider } from '@/components/SiteCopy'
 import CookieSettingsButton from '@/components/CookieSettingsButton'
 import Logo from '@/components/Logo'
-import { getSocialLinks, hasSpecialOffers, getCategories, getBonusArea } from '@/lib/api'
+import { getSocialLinks, hasSpecialOffers, getCategories, getBonusArea, getSiteCopy } from '@/lib/api'
 import { buildOrganizationSchema, buildWebSiteSchema, jsonLdScript, SHARE_IMAGES } from '@/lib/seo'
 import { SITE_URL } from '@/lib/config'
 import { COPY } from '@/constants/copy'
@@ -124,6 +125,17 @@ const NAV_LINKS = [
   { href: '/categories', label: COPY.nav.categories },
 ]
 
+/*
+ * Which admin field renames which menu item. Declared beside NAV_LINKS so the
+ * two cannot drift: a link added above with no entry here simply keeps its
+ * own label, which is the right failure.
+ */
+const NAV_COPY_KEYS: Record<string, 'nav_casinos' | 'nav_offers' | 'nav_categories'> = {
+  '/casinos': 'nav_casinos',
+  '/special-offers': 'nav_offers',
+  '/categories': 'nav_categories',
+}
+
 /** The header dropdown panel, in this site's own palette. */
 const NAV_PANEL = {
   panelClassName: 'bg-white ring-1 ring-slate-900/[0.07]',
@@ -155,6 +167,15 @@ function GemMark() {
 }
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  /*
+   * The admin's wording for the header, newsletter bar and footer.
+   *
+   * Only keys somebody overrode are present, so every read below is
+   * `siteCopy.x ?? <this site's own string>` and an untouched site — or an
+   * unreachable API, which returns the same `{}` — renders exactly as it
+   * always did. See getSiteCopy(), which never throws.
+   */
+  const siteCopy = await getSiteCopy()
   let socialLinks: SocialLink[] = []
   try {
     socialLinks = (await getSocialLinks()).data
@@ -166,7 +187,17 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   // a visible offer to show; with none, the link would lead to an empty page,
   // so both the header and the footer drop it.
   const showSpecialOffers = await hasSpecialOffers()
-  const navLinks = NAV_LINKS.filter(({ href }) => href !== '/special-offers' || showSpecialOffers)
+  /*
+   * The menu, keyed by DESTINATION rather than by its words.
+   *
+   * `nav_offers` reads "Bonuses" here and "Special Offers" on winpalack,
+   * because the pages behind them are not quite the same thing — so matching
+   * on the label would stop working the day somebody edits copy.ts. Matching
+   * on /special-offers cannot.
+   */
+  const navLinks = NAV_LINKS
+    .filter(({ href }) => href !== '/special-offers' || showSpecialOffers)
+    .map(({ href, label }) => ({ href, label: siteCopy[NAV_COPY_KEYS[href]] ?? label }))
 
   // Children for the Casinos and Bonuses entries, header and footer
   // alike. Each carries the icon its chip shows, resolved here on the server so
@@ -199,6 +230,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
       <body className="min-h-full flex flex-col text-slate-900">
         {/* Opens every page at its top — see the component. */}
         <ScrollToTopOnNavigate />
+        <SiteCopyProvider copy={siteCopy}>
         <ToastProvider>
         <script
           type="application/ld+json"
@@ -213,9 +245,9 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
               <ul className="flex items-center gap-0.5 sm:gap-1" role="list">
                 {navLinks.map(({ href, label }) =>
                   href === '/casinos' && categoryMenuItems.length > 0 ? (
-                    <NavDropdown key={href} label={label} href={href} allLabel={COPY.nav.allCasinos} itemBasePath="/categories" items={categoryMenuItems} triggerClassName="group relative flex min-h-11 items-center whitespace-nowrap rounded-full px-3 py-2 text-[15px] font-semibold tracking-tight transition-all duration-200 sm:px-4 sm:text-base after:absolute after:bottom-1 after:left-1/2 after:h-[2px] after:w-0 after:-translate-x-1/2 after:rounded-full after:transition-all after:duration-300 after:content-[''] hover:after:w-1/2 text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 after:bg-indigo-600" {...NAV_PANEL} />
+                    <NavDropdown key={href} label={label} href={href} allLabel={(siteCopy.nav_all_casinos ?? COPY.nav.allCasinos)} itemBasePath="/categories" items={categoryMenuItems} triggerClassName="group relative flex min-h-11 items-center whitespace-nowrap rounded-full px-3 py-2 text-[15px] font-semibold tracking-tight transition-all duration-200 sm:px-4 sm:text-base after:absolute after:bottom-1 after:left-1/2 after:h-[2px] after:w-0 after:-translate-x-1/2 after:rounded-full after:transition-all after:duration-300 after:content-[''] hover:after:w-1/2 text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 after:bg-indigo-600" {...NAV_PANEL} />
                   ) : href === '/special-offers' && bonusMenuItems.length > 0 ? (
-                    <NavDropdown key={href} label={label} href={href} allLabel={COPY.nav.allOffers} itemBasePath="/bonuses" items={bonusMenuItems} triggerClassName="group relative flex min-h-11 items-center whitespace-nowrap rounded-full px-3 py-2 text-[15px] font-semibold tracking-tight transition-all duration-200 sm:px-4 sm:text-base after:absolute after:bottom-1 after:left-1/2 after:h-[2px] after:w-0 after:-translate-x-1/2 after:rounded-full after:transition-all after:duration-300 after:content-[''] hover:after:w-1/2 text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 after:bg-indigo-600" {...NAV_PANEL} />
+                    <NavDropdown key={href} label={label} href={href} allLabel={(siteCopy.nav_all_offers ?? COPY.nav.allOffers)} itemBasePath="/bonuses" items={bonusMenuItems} triggerClassName="group relative flex min-h-11 items-center whitespace-nowrap rounded-full px-3 py-2 text-[15px] font-semibold tracking-tight transition-all duration-200 sm:px-4 sm:text-base after:absolute after:bottom-1 after:left-1/2 after:h-[2px] after:w-0 after:-translate-x-1/2 after:rounded-full after:transition-all after:duration-300 after:content-[''] hover:after:w-1/2 text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 after:bg-indigo-600" {...NAV_PANEL} />
                   ) : (
                   <li key={href}>
                     <Link href={href} className="group relative flex min-h-11 items-center whitespace-nowrap rounded-full px-3 py-2 text-[15px] font-semibold tracking-tight transition-all duration-200 sm:px-4 sm:text-base after:absolute after:bottom-1 after:left-1/2 after:h-[2px] after:w-0 after:-translate-x-1/2 after:rounded-full after:transition-all after:duration-300 after:content-[''] hover:after:w-1/2 text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 after:bg-indigo-600">
@@ -230,8 +262,8 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
             <MobileNav
               links={navLinks}
               groups={{
-                '/casinos': { allLabel: COPY.nav.allCasinos, items: categoryMenuItems, itemBasePath: '/categories' },
-                '/special-offers': { allLabel: COPY.nav.allOffers, items: bonusMenuItems, itemBasePath: '/bonuses' },
+                '/casinos': { allLabel: (siteCopy.nav_all_casinos ?? COPY.nav.allCasinos), items: categoryMenuItems, itemBasePath: '/categories' },
+                '/special-offers': { allLabel: (siteCopy.nav_all_offers ?? COPY.nav.allOffers), items: bonusMenuItems, itemBasePath: '/bonuses' },
               }}
               theme={NAV_MOBILE}
             />
@@ -249,11 +281,11 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
                   <p className="font-display text-lg font-semibold text-slate-900">{SITE_NAME}</p>
                 </div>
                 <p className="mt-3 text-sm leading-relaxed text-slate-500">
-                  A curated, independent guide to the finest online casinos and exclusive offers.
+                  {siteCopy.footer_tagline ?? 'A curated, independent guide to the finest online casinos and exclusive offers.'}
                 </p>
                 {socialLinks.length > 0 && (
                   <div className="mt-5">
-                    <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-indigo-500">Follow us</p>
+                    <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-indigo-500">{siteCopy.footer_follow_us ?? 'Follow us'}</p>
                     <SocialIcons links={socialLinks} />
                   </div>
                 )}
@@ -264,13 +296,13 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
                   ragged. `justify-self-end` sizes the column to its labels and
                   pushes it to the right of its grid track. */}
               <div className="sm:justify-self-end">
-                <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-indigo-500">Explore</p>
+                <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-indigo-500">{siteCopy.footer_explore_heading ?? 'Explore'}</p>
                 <ul className="flex flex-col">
                   {navLinks.map(({ href, label }) =>
                     href === '/casinos' && categoryMenuItems.length > 0 ? (
-                      <FooterNavGroup key={href} label={label} href={href} allLabel={COPY.nav.allCasinos} itemBasePath="/categories" items={categoryMenuItems} linkClassName="inline-flex min-h-11 min-w-11 items-center text-sm text-slate-500 transition-colors hover:text-indigo-700" guideClassName="border-indigo-100" />
+                      <FooterNavGroup key={href} label={label} href={href} allLabel={(siteCopy.nav_all_casinos ?? COPY.nav.allCasinos)} itemBasePath="/categories" items={categoryMenuItems} linkClassName="inline-flex min-h-11 min-w-11 items-center text-sm text-slate-500 transition-colors hover:text-indigo-700" guideClassName="border-indigo-100" />
                     ) : href === '/special-offers' && bonusMenuItems.length > 0 ? (
-                      <FooterNavGroup key={href} label={label} href={href} allLabel={COPY.nav.allOffers} itemBasePath="/bonuses" items={bonusMenuItems} linkClassName="inline-flex min-h-11 min-w-11 items-center text-sm text-slate-500 transition-colors hover:text-indigo-700" guideClassName="border-indigo-100" />
+                      <FooterNavGroup key={href} label={label} href={href} allLabel={(siteCopy.nav_all_offers ?? COPY.nav.allOffers)} itemBasePath="/bonuses" items={bonusMenuItems} linkClassName="inline-flex min-h-11 min-w-11 items-center text-sm text-slate-500 transition-colors hover:text-indigo-700" guideClassName="border-indigo-100" />
                     ) : (
                     <li key={href}>
                       <Link href={href} className="inline-flex min-h-11 min-w-11 items-center text-sm text-slate-500 transition-colors hover:text-indigo-700">{label}</Link>
@@ -298,13 +330,15 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
 
             <div className="mt-6 flex flex-col items-center justify-between gap-3 border-t border-slate-200/70 pt-6 sm:flex-row">
               <div className="text-center sm:text-left">
-                <p className="text-xs text-slate-400">© {new Date().getFullYear()} {SITE_NAME}. All rights reserved.</p>
+                <p className="text-xs text-slate-400">{(siteCopy.footer_copyright ?? '© {year} {site}. All rights reserved.')
+                .replace('{year}', String(new Date().getFullYear()))
+                .replace('{site}', SITE_NAME)}</p>
                 {/* Postal address on its own line under the copyright: it stays
                     legible on a phone, where the two would otherwise wrap into
                     one another. `address` is the correct element semantically;
                     `not-italic` is load-bearing, because Preflight does not
                     reset it and the browser default for the tag is italic. */}
-                <address className="mt-1 text-xs not-italic text-slate-400">{COPY.footer.postalAddress}</address>
+                <address className="mt-1 text-xs not-italic text-slate-400">{siteCopy.footer_postal_address ?? COPY.footer.postalAddress}</address>
               </div>
               {/* The circled 18+ reads as a mark rather than as another line of
                   grey type, with "Gamble responsibly" beside it — the same pair
@@ -315,15 +349,16 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
                 <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border-2 border-indigo-600 text-indigo-600 text-[13px] font-extrabold">
                   18+
                 </span>
-                Gamble responsibly
+                {siteCopy.footer_responsibly_lead ?? 'Gamble responsibly'}
               </p>
             </div>
-            <p className="mt-4 text-xs text-slate-400">{COPY.footer.disclaimer}</p>
+            <p className="mt-4 text-xs text-slate-400">{(siteCopy.footer_disclaimer ?? COPY.footer.disclaimer)}</p>
           </div>
         </footer>
 
         <CookieConsent />
         </ToastProvider>
+        </SiteCopyProvider>
       </body>
     </html>
   )
