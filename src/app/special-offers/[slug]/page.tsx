@@ -124,16 +124,6 @@ export default async function SpecialOfferDetailPage({ params }: Props) {
     notFound()
   }
 
-  /**
-   * The admin's wording for this offer on this site — already resolved for
-   * the casino and token-substituted by the API.
-   *
-   * It carries ONLY the keys somebody actually overrode, so every read below
-   * keeps this site's own words as the fallback and an untouched install
-   * renders exactly as it did before this existed.
-   */
-  const copy = offer.page_copy
-
   const banner = resolveImageUrl(offer.banner_image ?? offer.image_path)
   // EVERY bonus type carries a Claim. It used to be the Special Offers type
   // alone, which meant a Free Spins or Cashback bonus with a perfectly good
@@ -209,7 +199,7 @@ export default async function SpecialOfferDetailPage({ params }: Props) {
             stop. */}
         <div className="mx-auto max-w-[90rem]">
           <nav className="mb-6 text-sm text-zinc-400">
-            <Link href="/" className="inline-block -mx-1 px-1 py-3 -my-3 hover:text-indigo-600">{copy?.breadcrumb_home ?? 'Home'}</Link> / <Link href="/special-offers" className="inline-block -mx-1 px-1 py-3 -my-3 hover:text-indigo-600">{copy?.breadcrumb_offers ?? 'Special Offers'}</Link> / <span className="text-zinc-600">{offer.title}</span>
+            <Link href="/" className="inline-block -mx-1 px-1 py-3 -my-3 hover:text-indigo-600">Home</Link> / <Link href="/special-offers" className="inline-block -mx-1 px-1 py-3 -my-3 hover:text-indigo-600">Special Offers</Link> / <span className="text-zinc-600">{offer.title}</span>
           </nav>
 
           {/* The artwork alone — NO shared backdrop here, deliberately.
@@ -250,17 +240,13 @@ export default async function SpecialOfferDetailPage({ params }: Props) {
                 understands why there is nothing to press. */}
             {offer.terms?.expired ? (
               <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900">
-                {copy?.expired_note ?? (
-                  <>
-                    This offer ended
-                    {offer.terms.expires_at ? (
-                      <> on <time dateTime={offer.terms.expires_at}>{offer.terms.expires_at}</time></>
-                    ) : null}
-                    . It is no longer available to claim.
-                  </>
-                )}{' '}
+                This offer ended
+                {offer.terms.expires_at ? (
+                  <> on <time dateTime={offer.terms.expires_at}>{offer.terms.expires_at}</time></>
+                ) : null}
+                . It is no longer available to claim.{' '}
                 <Link href="/special-offers" className="underline underline-offset-4">
-                  {copy?.expired_link ?? 'See current offers'}
+                  See current offers
                 </Link>
               </p>
             ) : (
@@ -270,7 +256,7 @@ export default async function SpecialOfferDetailPage({ params }: Props) {
               // take it.
               claimable && offer.affiliate_url && (
                 <a href={offer.affiliate_url} target="_blank" rel="nofollow sponsored noopener" className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-xl bg-indigo-600 px-8 py-3.5 font-semibold text-white hover:bg-indigo-700 transition-colors">
-                  {copy?.claim_cta ?? COPY.specialOffers.claim}
+                  {COPY.specialOffers.claim}
                 </a>
               )
             )}
@@ -289,15 +275,15 @@ export default async function SpecialOfferDetailPage({ params }: Props) {
                 `lg:order-2` moves it beside the description on a desktop. */}
             {(offer.terms || offer.casino) && (
               <aside className="lg:order-2 lg:sticky lg:top-24 lg:self-start [&>section]:mt-0 lg:[&_dl]:grid-cols-2">
-                {offer.terms && <BonusTerms terms={offer.terms} copy={copy} />}
+                {offer.terms && <BonusTerms terms={offer.terms} />}
 
                 {offer.casino && (
                   <div className={`rounded-xl border border-zinc-200 bg-white p-5 text-sm text-zinc-500 ${offer.terms ? 'mt-4' : ''}`}>
                     <p>
-                      {copy?.hero_offer_by ?? 'Offer by'} <Link href={`/casinos/${offer.casino.slug}`} className="font-semibold text-indigo-600 hover:underline">{offer.casino.name}</Link>
+                      Offer by <Link href={`/casinos/${offer.casino.slug}`} className="font-semibold text-indigo-600 hover:underline">{offer.casino.name}</Link>
                     </p>
                     <Link href={`/casinos/${offer.casino.slug}`} className="mt-3 inline-flex min-h-11 items-center font-semibold text-indigo-700 underline underline-offset-4 hover:text-indigo-800">
-                      {copy?.review_link ?? 'Read the full review'} →
+                      Read the full review →
                     </Link>
                   </div>
                 )}
