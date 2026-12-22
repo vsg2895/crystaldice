@@ -17,6 +17,34 @@ import FooterNavGroup from '@/components/FooterNavGroup'
 import MobileNav from '@/components/MobileNav'
 import { resolveImageUrl } from '@/lib/images'
 import { LEGAL_PAGES } from '@/constants/legalPages'
+import type { SiteChromeCopy, SiteChromeFooterKey } from '@shared/types/specialOffer'
+
+/**
+ * Which admin field renames which footer link, keyed by the page's slug.
+ *
+ * The LABEL only. The slug stays whatever legalPages.ts says, so renaming a
+ * link in the admin can never change its URL, and a page with no entry here
+ * keeps the label the site ships.
+ */
+const FOOTER_LINK_COPY: Record<string, SiteChromeFooterKey> = {
+  about: 'footer_link_about',
+  contact: 'footer_link_contact',
+  'privacy-policy': 'footer_link_privacy_policy',
+  terms: 'footer_link_terms',
+  'cookie-policy': 'footer_link_cookie_policy',
+  disclaimer: 'footer_link_disclaimer',
+  'responsible-gambling': 'footer_link_responsible_gambling',
+  'affiliate-disclosure': 'footer_link_affiliate_disclosure',
+  'aml-policy': 'footer_link_aml_policy',
+  'kyc-policy': 'footer_link_kyc_policy',
+  'editorial-policy': 'footer_link_editorial_policy',
+}
+
+function footerLinkLabel(slug: string, label: string, copy: SiteChromeCopy): string {
+  const key = FOOTER_LINK_COPY[slug]
+  return (key !== undefined ? copy[key] : undefined) ?? label
+}
+
 import type { SocialLink } from '@shared/types/socialLink'
 import './globals.css'
 
@@ -319,7 +347,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
               <ul className="grid grid-cols-2 gap-x-5 gap-y-3 sm:flex sm:flex-wrap sm:gap-y-2">
                 {LEGAL_PAGES.map(({ slug, label }) => (
                   <li key={slug}>
-                    <Link href={`/${slug}`} className="inline-flex min-h-11 min-w-11 items-center text-xs text-slate-400 transition-colors hover:text-indigo-700">{label}</Link>
+                    <Link href={`/${slug}`} className="inline-flex min-h-11 min-w-11 items-center text-xs text-slate-400 transition-colors hover:text-indigo-700">{footerLinkLabel(slug, label, siteCopy)}</Link>
                   </li>
                 ))}
                 <li>
