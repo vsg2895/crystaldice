@@ -54,7 +54,7 @@ export default async function CasinoReviews({
           {reviews.map((review) => (
             <li key={review.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_2px_18px_-10px_rgba(15,23,42,0.2)]">
               <div className="flex flex-wrap items-center gap-3">
-                <span className="text-sm font-semibold text-amber-400" aria-label={`${review.rating} out of 5`}>
+                <span className="text-sm font-semibold text-amber-400" aria-label={`Rated ${review.rating} out of 5`}>
                   {'★'.repeat(review.rating)}
                   <span className="text-slate-200">{'★'.repeat(5 - review.rating)}</span>
                 </span>

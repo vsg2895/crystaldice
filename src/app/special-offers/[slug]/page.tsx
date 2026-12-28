@@ -277,7 +277,7 @@ export default async function SpecialOfferDetailPage({ params }: Props) {
 
             <div>
               <h1 className="text-3xl font-bold text-zinc-900 lg:text-4xl">{offer.title}</h1>
-              <p className="mt-1 text-amber-500" aria-label={`${offer.rating} out of 5`}>{'★'.repeat(offer.rating)}{'☆'.repeat(5 - offer.rating)}</p>
+              <p className="mt-1 text-amber-500" aria-label={`Rated ${offer.rating} out of 5`}>{'★'.repeat(offer.rating)}{'☆'.repeat(5 - offer.rating)}</p>
             </div>
 
             {offer.bonuses && <p className="rounded-xl bg-indigo-50 px-4 py-3 text-lg font-semibold text-indigo-800">{offer.bonuses}</p>}

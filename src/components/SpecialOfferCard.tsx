@@ -38,7 +38,7 @@ export default function SpecialOfferCard({ offer }: { offer: SpecialOffer }) {
         )}
         <h3 className="font-display text-lg font-semibold leading-tight text-slate-900">{offer.title}</h3>
         {offer.bonuses && <p className="inline-block rounded-lg bg-indigo-50 px-2.5 py-1 text-sm font-semibold text-indigo-700">{offer.bonuses}</p>}
-        <span className="text-xs text-amber-400" aria-label={`${offer.rating} out of 5`}>{'★'.repeat(offer.rating)}<span className="text-slate-200">{'★'.repeat(5 - offer.rating)}</span></span>
+        <span className="text-xs text-amber-400" aria-label={`Rated ${offer.rating} out of 5`}>{'★'.repeat(offer.rating)}<span className="text-slate-200">{'★'.repeat(5 - offer.rating)}</span></span>
         <div className="mt-auto flex gap-2 pt-2">
           {/*
             * Claim is on EVERY bonus type now. Where it goes depends on the offer:

@@ -192,7 +192,7 @@ export default async function CasinoDetailPage({ params }: Props) {
               {logo && <Image src={logo} alt={`${casino.name} logo`} width={80} height={80} sizes="(min-width: 1024px) 80px, 64px" className="h-16 w-16 shrink-0 rounded object-contain lg:h-20 lg:w-20" />}
               <div>
                 <h1 className="text-3xl font-bold text-zinc-900">{casino.name}</h1>
-                <p className="mt-1 text-amber-500" aria-label={`${casino.rating} out of 5`}>{'★'.repeat(casino.rating)}{'☆'.repeat(5 - casino.rating)}</p>
+                <p className="mt-1 text-amber-500" aria-label={`Rated ${casino.rating} out of 5`}>{'★'.repeat(casino.rating)}{'☆'.repeat(5 - casino.rating)}</p>
               </div>
             </div>
 
