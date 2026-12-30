@@ -274,6 +274,13 @@ export default async function SpecialOfferDetailPage({ params }: Props) {
                 </a>
               )
             )}
+            {/* An offer with NO affiliate link renders nothing above by default —
+                the page simply has no button. The note appears only once an editor
+                writes one, so wiring this field cannot put a sentence on a page
+                that never had it. */}
+            {!offer.terms?.expired && !offer.affiliate_url && copy?.no_link_note && (
+              <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900">{copy.no_link_note}</p>
+            )}
 
             <div>
               <h1 className="text-3xl font-bold text-zinc-900 lg:text-4xl">{offer.title}</h1>
@@ -305,9 +312,24 @@ export default async function SpecialOfferDetailPage({ params }: Props) {
             )}
 
             {offer.description && (
-              <div className="prose prose-zinc min-w-0 max-w-none lg:order-1 lg:prose-lg" dangerouslySetInnerHTML={{ __html: offer.description }} />
+              <div className="min-w-0 lg:order-1">
+                {/* This page has never printed a heading over the write-up, so
+                    one appears only if an editor asks for it. Wiring the field
+                    must not put a heading on a page that never had one. */}
+                {copy?.about_heading && (
+                  <h2 className="mb-3 text-2xl font-bold text-zinc-900">{copy.about_heading}</h2>
+                )}
+                <div className="prose prose-zinc max-w-none lg:prose-lg" dangerouslySetInnerHTML={{ __html: offer.description }} />
+              </div>
             )}
           </div>
+
+          {/* The closing 18+ line. Same bargain as the heading above: this page
+              ships none of its own, so the sentence appears only once an editor
+              writes one. ONE key for the whole line — see OfferPageCopy. */}
+          {copy?.footer_note && (
+            <p className="mt-12 text-xs leading-relaxed text-zinc-500">{copy.footer_note}</p>
+          )}
         </div>
       </main>
     </>
